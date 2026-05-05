@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CryptoWatch — Крипто үнийн самбар</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Syne', sans-serif;
+  background: #0a0a0f;
+  color: #e8e8f0;
+  min-height: 100vh;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+
+.logo {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: #fff;
+}
+
+.logo span { color: #7c6ef2; }
+
+.live-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: #4ade80;
+  letter-spacing: 1px;
+}
+
+.live-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: #4ade80;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0%,100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* Ticker */
+.ticker-wrap {
+  overflow: hidden;
+  background: rgba(124,110,242,0.08);
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  padding: 8px 0;
+}
+
+.ticker-track {
+  display: flex;
+  gap: 40px;
+  animation: scroll 30s linear infinite;
+  white-space: nowrap;
+}
+
+.ticker-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.ticker-sym { color: #aaa; }
+.ticker-price { color: #fff; font-weight: 700; }
+.ticker-chg.pos { color: #4ade80; }
+.ticker-chg.neg { color: #f87171; }
+
+@keyframes scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* Cards */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+  padding: 20px 24px;
+}
+
+.card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 14px;
+  padding: 16px 18px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.card:hover {
+  border-color: rgba(124,110,242,0.4);
+  background: rgba(124,110,242,0.06);
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.coin-info { display: flex; align-items: center; gap: 10px; }
+
+.coin-icon {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.coin-name { font-size: 15px; font-weight: 700; color: #fff; }
+.coin-sym { font-size: 11px; color: #666; font-family: 'Space Mono', monospace; letter-spacing: 1px; }
+
+.badge {
+  font-size: 12px;
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+
+.badge.pos { background: rgba(74,222,128,0.12); color: #4ade80; }
+.badge.neg { background: rgba(248,113,113,0.12); color: #f87171; }
+
+.price-main {
+  font-family: 'Space Mono', monospace;
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.5px;
+  margin-bottom: 10px;
+}
+
+.mini-chart { width: 100%; height: 48px; margin-bottom: 12px; }
+
+.stats-row { display: flex; justify-content: space-between; }
+
+.stat { text-align: left; }
+.stat-label { font-size: 10px; color: #555; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 2px; }
+.stat-val { font-size: 12px; font-family: 'Space Mono', monospace; color: #ccc; }
+
+.section-title {
+  padding: 8px 24px 0;
+  font-size: 11px;
+  color: #555;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.update-bar {
+  text-align: center;
+  padding: 12px;
+  font-size: 11px;
+  font-family: 'Space Mono', monospace;
+  color: #444;
+  border-top: 1px solid rgba(255,255,255,0.05);
+  margin-top: 4px;
+}
+
+.countdown { display: inline-block; color: #7c6ef2; min-width: 2ch; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">CRYPTO<span>WATCH</span></div>
+  <div class="live-badge"><div class="live-dot"></div>LIVE</div>
+</div>
+
+<div class="ticker-wrap">
+  <div class="ticker-track" id="tickerTrack"></div>
+</div>
+
+<div class="section-title" style="margin-top:16px;">Үндсэн хөрөнгө</div>
+<div class="grid" id="mainGrid"></div>
+
+<div class="section-title">Мөнгөн тэмдэгтүүд</div>
+<div class="grid" id="fxGrid"></div>
+
+<div class="update-bar">
+  Дараагийн шинэчлэл: <span class="countdown" id="countdown">10</span>с — өгөгдөл автоматаар шинэчлэгдэнэ
+</div>
+
+<script>
+const coins = [
+  { id:'BTC', name:'Bitcoin',  sym:'BTC', icon:'₿', color:'#f7931a', bg:'rgba(247,147,26,0.12)', price:103800, vol:'48.2B', cap:'2.05T', change24h: 2.4 },
+  { id:'ETH', name:'Ethereum', sym:'ETH', icon:'Ξ', color:'#627eea', bg:'rgba(98,126,234,0.12)', price:3940,   vol:'22.1B', cap:'474B',  change24h: 1.8 },
+  { id:'BNB', name:'BNB',      sym:'BNB', icon:'B', color:'#f3ba2f', bg:'rgba(243,186,47,0.12)', price:698,    vol:'2.3B',  cap:'102B',  change24h:-0.6 },
+  { id:'SOL', name:'Solana',   sym:'SOL', icon:'◎', color:'#9945ff', bg:'rgba(153,69,255,0.12)', price:191,    vol:'3.8B',  cap:'91B',   change24h: 3.2 },
+  { id:'XRP', name:'XRP',      sym:'XRP', icon:'◈', color:'#00aae4', bg:'rgba(0,170,228,0.12)',  price:2.38,   vol:'5.1B',  cap:'136B',  change24h:-1.1 },
+  { id:'ADA', name:'Cardano',  sym:'ADA', icon:'₳', color:'#3cc8c8', bg:'rgba(60,200,200,0.12)', price:0.88,   vol:'0.9B',  cap:'31B',   change24h: 0.7 },
+];
+
+const fxPairs = [
+  { id:'GOLD',    name:'Алт',        sym:'XAU/USD', icon:'◆', color:'#f0b429', bg:'rgba(240,180,41,0.1)',  price:3312, vol:'186B', cap:'—', change24h: 0.9 },
+  { id:'USD_MNT', name:'Ам.доллар',  sym:'USD/MNT', icon:'$', color:'#4ade80', bg:'rgba(74,222,128,0.1)',  price:3450, vol:'—',    cap:'—', change24h: 0.2 },
+];
+
+const state = {};
+
+function initState(arr) {
+  arr.forEach(c => {
+    const hist = [];
+    let p = c.price * (1 - (Math.random() * 0.08 + 0.02));
+    for (let i = 0; i < 30; i++) {
+      p += p * (Math.random() - 0.48) * 0.012;
+      hist.push(p);
+    }
+    hist.push(c.price);
+    state[c.id] = { ...c, history: hist };
+  });
+}
+
+function formatPrice(n, sym) {
+  if (sym === 'USD/MNT') return n.toLocaleString() + '₮';
+  if (sym === 'XAU/USD') return '$' + n.toFixed(2);
+  if (n >= 1000) return '$' + n.toLocaleString(undefined, { maximumFractionDigits: 0 });
+  if (n >= 1)    return '$' + n.toFixed(2);
+  return '$' + n.toFixed(4);
+}
+
+function miniSVG(hist, isPos) {
+  const w = 240, h = 48;
+  const mn = Math.min(...hist), mx = Math.max(...hist);
+  const range = mx - mn || 1;
+  const pts = hist.map((v, i) => {
+    const x = i / (hist.length - 1) * w;
+    const y = h - ((v - mn) / range) * (h - 6) - 3;
+    return x + ',' + y;
+  }).join(' ');
+  const color = isPos ? '#4ade80' : '#f87171';
+  const lastPt = hist.map((v, i) => ({
+    x: i / (hist.length - 1) * w,
+    y: h - ((v - mn) / range) * (h - 6) - 3
+  }));
+  const last = lastPt[lastPt.length - 1];
+  const pathD = hist.map((v, i) => `${i / (hist.length - 1) * w},${h - ((v - mn) / range) * (h - 6) - 3}`).join(' L');
+  return `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:48px;">
+    <defs>
+      <linearGradient id="g${isPos?'p':'n'}${hist.length}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${color}" stop-opacity="0.3"/>
+        <stop offset="100%" stop-color="${color}" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <path d="M${pathD} L${w},${h} L0,${h} Z" fill="url(#g${isPos?'p':'n'}${hist.length})"/>
+    <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linejoin="round"/>
+    <circle cx="${last.x}" cy="${last.y}" r="3" fill="${color}"/>
+  </svg>`;
+}
+
+function renderCard(c) {
+  const s = state[c.id];
+  const chg = s.change24h;
+  const isPos = chg >= 0;
+  const priceStr = formatPrice(s.history[s.history.length - 1], s.sym);
+  return `<div class="card">
+    <div class="card-top">
+      <div class="coin-info">
+        <div class="coin-icon" style="background:${s.bg};color:${s.color};">${s.icon}</div>
+        <div>
+          <div class="coin-name">${s.name}</div>
+          <div class="coin-sym">${s.sym}</div>
+        </div>
+      </div>
+      <div class="badge ${isPos?'pos':'neg'}">${isPos?'+':''}${chg.toFixed(2)}%</div>
+    </div>
+    <div class="price-main">${priceStr}</div>
+    <div class="mini-chart">${miniSVG(s.history, isPos)}</div>
+    <div class="stats-row">
+      <div class="stat">
+        <div class="stat-label">24ц эзлэхүүн</div>
+        <div class="stat-val">${s.vol}</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Зах зээлийн хэмжээ</div>
+        <div class="stat-val">${s.cap}</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">7 хоног</div>
+        <div class="stat-val" style="color:${(chg*1.3>=0)?'#4ade80':'#f87171'}">${(chg*1.3>=0?'+':'')}${(chg*1.3).toFixed(1)}%</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function buildTicker(arr) {
+  const items = arr.map(c => {
+    const s = state[c.id];
+    const p = formatPrice(s.history[s.history.length - 1], s.sym);
+    const isPos = s.change24h >= 0;
+    return `<div class="ticker-item">
+      <span class="ticker-sym">${s.sym}</span>
+      <span class="ticker-price">${p}</span>
+      <span class="ticker-chg ${isPos?'pos':'neg'}">${isPos?'+':''}${s.change24h.toFixed(2)}%</span>
+    </div>`;
+  }).join('');
+  return items + items; /* duplicate for seamless loop */
+}
+
+function update() {
+  [...coins, ...fxPairs].forEach(c => {
+    const s = state[c.id];
+    const last = s.history[s.history.length - 1];
+    const newP = last * (1 + (Math.random() - 0.492) * 0.008);
+    s.history.push(newP);
+    if (s.history.length > 50) s.history.shift();
+    s.change24h += (Math.random() - 0.5) * 0.15;
+    s.change24h = Math.max(-15, Math.min(15, s.change24h));
+  });
+
+  document.getElementById('mainGrid').innerHTML  = coins.map(renderCard).join('');
+  document.getElementById('fxGrid').innerHTML    = fxPairs.map(renderCard).join('');
+  document.getElementById('tickerTrack').innerHTML = buildTicker([...coins, ...fxPairs]);
+}
+
+/* Boot */
+initState([...coins, ...fxPairs]);
+update();
+
+let sec = 10;
+setInterval(() => {
+  sec--;
+  if (sec <= 0) { update(); sec = 10; }
+  document.getElementById('countdown').textContent = sec;
+}, 1000);
+</script>
+</body>
+</html>
